@@ -3,7 +3,7 @@ import { AppError } from "../../global/errors";
 import { LoginDto, SignupDto } from "../../dto";
 import { HashingProvider } from "../../global/hashing";
 import { COOKIE_NAME, generateToken } from "../../global/jwt/jwt.index";
-import { User, Wallet } from "../../models";
+import { User } from "../../models";
 
 export class AuthController {
   constructor(private readonly hashingProvider: HashingProvider) {}
@@ -33,12 +33,6 @@ export class AuthController {
         firstName,
         lastName,
         password: hashedPassword,
-      });
-
-      // creating wallet
-      await Wallet.create({
-        userId: user.id,
-        balance: 10000,
       });
 
       const { accessToken } = generateToken({
