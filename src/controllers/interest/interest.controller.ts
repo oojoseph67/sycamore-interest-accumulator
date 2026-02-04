@@ -1,7 +1,6 @@
 import { Request, Response } from "express";
 import Decimal from "decimal.js";
-import { AppError } from "../../global/errors";
-import { User, InterestCalculation } from "../../models";
+import { InterestCalculation } from "../../models";
 
 export class InterestController {
   private static readonly ANNUAL_RATE = new Decimal("27.5"); // 27.5%

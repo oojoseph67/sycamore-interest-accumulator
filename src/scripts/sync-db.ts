@@ -4,9 +4,9 @@ import dotenv from "dotenv";
 // Load .env BEFORE importing anything else
 dotenv.config();
 
-import "../models/user/wallet.model";
-import "../models/transaction/transaction.model";
 import "../models/user/user.model";
+import "../models/interest/interest-calculation";
+
 import { sequelize } from "../config/db";
 
 const syncDatabase = async () => {

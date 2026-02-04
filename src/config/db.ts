@@ -1,12 +1,10 @@
 import { Sequelize } from "sequelize-typescript";
 import { config } from "./env";
-import { User } from "../models/user/user.model";
-import { Wallet } from "../models/user/wallet.model";
-import { TransactionLog } from "../models/transaction/transaction.model";
+import { InterestCalculation, User } from "../models";
 
 const sequelize = new Sequelize(config.databaseUrl, {
   logging: console.log,
-  models: [User, Wallet, TransactionLog],
+  models: [User, InterestCalculation],
 });
 
 const connectDB = async () => {
