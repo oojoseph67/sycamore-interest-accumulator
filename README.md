@@ -1,6 +1,15 @@
-# Idempotent Wallet
+# Interest Accumulator
 
-Express API for transferring funds between user wallets with idempotency. Each new account gets **10,000 NAIRA** automatically.
+Express API for **daily interest calculation and accumulation** on wallet balances. Tracks interest at a fixed annual rate (27.5%) with leap-year–aware day counts, supports simple daily recording and compound interest over date ranges.
+
+## Highlights
+
+- **Daily interest** – formula: `(principal × 27.5 × days) / daysInYear / 100`; 365/366 days per year
+- **Per-wallet recording** – store daily interest snapshots (`principal`, `dailyInterest`, `calculationDate`) per wallet
+- **Date-range totals** – sum recorded daily interest between any start and end date
+- **Compound interest** – project balance forward by applying daily interest day-by-day over a range
+- **Precision** – `Decimal` (and `DECIMAL(20,8)` in DB) for money and interest
+- **Auth & wallets** – signup/login and idempotent transfers; new accounts get 10,000 NAIRA
 
 ## Quick start
 
@@ -10,13 +19,13 @@ Express API for transferring funds between user wallets with idempotency. Each n
 
    ```bash
    git clone <repository-url>
-   cd idempotent-wallet
+   cd interest-accumulator
    pnpm install
    ```
 
 2. **Database**
 
-   Create a PostgreSQL database, then set `DATABASE_URL` in `.env` (see below). Run migrations:
+   Create a PostgreSQL database, set `DATABASE_URL` in `.env`, then run migrations:
 
    ```bash
    npx sequelize-cli db:migrate
@@ -24,9 +33,9 @@ Express API for transferring funds between user wallets with idempotency. Each n
 
 3. **Environment**
 
-   Copy `.env.example` to `.env` and fill in:
+   Copy `.env.example` to `.env` and set:
 
-   - `DATABASE_URL` – e.g. `postgresql://postgres:password@localhost:5432/idempotent_wallet`
+   - `DATABASE_URL` – e.g. `postgresql://postgres:password@localhost:5432/interest_accumulator`
    - `JWT_SECRET`, `JWT_TOKEN_AUDIENCE`, `JWT_TOKEN_ISSUER` (and optional `PORT`, token TTLs)
 
 4. **Run**
@@ -39,30 +48,8 @@ Express API for transferring funds between user wallets with idempotency. Each n
 
 ## Using the API
 
-1. **Create two accounts**  
-   `POST /api/v1/auth/signup` with `email`, `password`, `firstName`, `lastName`.  
-   Each new user gets a wallet with **10,000 NAIRA** automatically.
-
-2. **Login**  
-   `POST /api/v1/auth/login` with `email`, `password`. Use the returned token (or cookie) for protected routes.
-
-3. **Transfer between accounts**  
-   `POST /api/v1/transfer` with:
-
-   - **Authorization:** Bearer token (or cookie) of the sender.
-   - **Body:** `amount` (string number), `toUserId` (receiver’s user UUID), `idempotencyKey` (a UUID you generate).
-
-   Use a **new UUID for each transfer attempt** (e.g. from [uuidgenerator.net](https://www.uuidgenerator.net/) or `uuid` in code). Reusing the same `idempotencyKey` is safe: the API will return the existing result instead of double-spending.
-
-**Example transfer body:**
-
-```json
-{
-  "amount": "500",
-  "toUserId": "<receiver-user-uuid>",
-  "idempotencyKey": "<new-uuid-for-this-attempt>"
-}
-```
+- **Auth** – `POST /api/v1/auth/signup` and `POST /api/v1/auth/login`;
+- **Interest** – use the interest controller (e.g. record daily interest, get total interest for a range, or compound over a range) via your routes or services.
 
 ## Scripts
 
